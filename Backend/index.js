@@ -13,9 +13,7 @@ import geminiResponse from "./gemini.js";
 const app = express();
 app.use(cors({
   origin: [
-    "http://localhost:3000",
-    "https://virtual-ai-assistant-1-p2dn.onrender.com"
-  ],
+    "https://virtual-ai-assistant-1-p2dn.onrender.com",
   credentials: true
 }));
 const PORT = process.env.PORT || 8000;
