@@ -59,8 +59,7 @@ export const login = async (req, res) => {
     }
 
     const token = await genToken(user._id);
-    console.log("Cookies:", req.cookies);
-console.log("Token:", token);
+    console.log("Token 2",token)
     res.cookie("token", token, {
       httpOnly: true,
       maxAge: 7 * 24 * 60 * 60 * 1000,
