@@ -23,9 +23,6 @@ export const updateAssistant = async (req, res) => {
   try {
     const { assistantName, imageUrl } = req.body;
     console.log({ assistanName: assistantName, imageUrl: imageUrl });
-    // console.log("req.userId:", req.userId);
-    // console.log("req.body:", req.body);
-    // console.log("req.file:", req.file);
     let assistantImage;
     if (req.file) {
       // console.log("req fiel run---------");
