@@ -13,7 +13,7 @@ const isAuth = async (req, res, next) => {
         message: "Token doesnt Find !"
       });
     }
-
+    console.log("isAuth Token",token)
     const verifiedToken = await jwt.verify(
       token,
       process.env.JWT_SECRET
