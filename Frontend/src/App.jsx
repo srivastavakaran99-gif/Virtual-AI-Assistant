@@ -1,0 +1,49 @@
+import { Navigate, Route, Routes } from "react-router-dom";
+import SignUp from "./pages/signUp";
+import SignIn from "./pages/signIn";
+import Customize from "./pages/Customize";
+import { useContext } from "react";
+import { userDataContext } from "./context/UserContext";
+import Home from "./pages/Home";
+import Customize2 from "./pages/Customize2";
+
+function App() {
+  const { userData, setUserData } = useContext(userDataContext);
+  console.log("userData:", userData);
+  console.log("assistantName:", userData?.assistantName);
+  console.log("assistantImage:", userData?.assistantImage);
+  return (
+    <Routes>
+      <Route
+        path="/"
+        element={
+          userData?.assistantImage && userData?.assistantName ? (
+            <Home />
+          ) : (
+            <Navigate to={"/customize"} />
+          )
+        }
+      />
+      <Route
+        path="/signup"
+        element={!userData ? <SignUp /> : <Navigate to={"/"} />}
+      />
+      <Route
+        path="/signin"
+        element={!userData ? <SignIn /> : <Navigate to={"/"} />}
+      />
+      <Route
+        path="/customize"
+        element={userData ? <Customize /> : <Navigate to={"/signup"} />}
+      />
+      //agr userdata kuch hai to customize pr chle jaoge agr nhi hai to navigate
+      ho jaoo yani chle jaoge signin page pr navigate hoke
+      <Route
+        path="/customize2"
+        element={userData ? <Customize2 /> : <Navigate to={"/signup"} />}
+      />
+    </Routes>
+  );
+}
+
+export default App;
