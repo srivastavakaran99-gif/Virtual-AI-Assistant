@@ -6,8 +6,6 @@ const isAuth = async (req, res, next) => {
 
     const token = req.cookies.token;
 
-    console.log("Token from cookie:", token);
-
     if (!token) {
       return res.status(400).json({
         message: "Token doesnt Find !"
