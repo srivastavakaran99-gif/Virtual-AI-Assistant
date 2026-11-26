@@ -8,22 +8,24 @@ import userRouter from "./routes/user.routes.js";
 import cookieParser from "cookie-parser";
 import cors from "cors";
 
-import geminiResponse from "./gemini.js";
-
 dotenv.config();
 
 const app = express();
 
 const PORT = process.env.PORT || 8000;
 
-// ================= MIDDLEWARE =================
+// ================= CORS =================
 
 app.use(
   cors({
     origin: "https://virtual-ai-assistant-1-p2dn.onrender.com",
     credentials: true,
+    methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+    allowedHeaders: ["Content-Type", "Authorization"],
   })
 );
+
+// ================= MIDDLEWARE =================
 
 app.use(express.json());
 app.use(cookieParser());
@@ -40,9 +42,8 @@ const startServer = async () => {
     await connectDB();
 
     app.listen(PORT, () => {
-      console.log(`Server is running on port ${PORT}`);
+      console.log(`Server running on port ${PORT}`);
     });
-
   } catch (error) {
     console.error("Server Startup Error:", error);
     process.exit(1);
