@@ -1,18 +1,34 @@
-
-// Write controllers for Authentication
-
 import User from "../models/user.model.js";
 import bcrypt from "bcryptjs";
 import genToken from "../config/token.js";
 
-/*========================================================================*/
+// ================= COOKIE CONFIGURATION =================
 
-// Controller for Signup
+const cookieOptions = {
+  httpOnly: true,
+  secure: true,
+  sameSite: "None",
+  path: "/",
+  maxAge: 7 * 24 * 60 * 60 * 1000,
+};
+
+// ================= SIGNUP =================
+
 export const signUp = async (req, res) => {
-  console.log("Signup request received");
-
   try {
     const { name, email, password } = req.body;
+
+    if (!name || !email || !password) {
+      return res.status(400).json({
+        message: "All fields are required!",
+      });
+    }
+
+    if (password.length < 6) {
+      return res.status(400).json({
+        message: "Password must be at least 6 characters!",
+      });
+    }
 
     const existEmail = await User.findOne({ email });
 
@@ -22,30 +38,29 @@ export const signUp = async (req, res) => {
       });
     }
 
-    if (password.length < 6) {
-      return res.status(400).json({
-        message: "Password must be at least 6 characters",
-      });
-    }
-
     const hashedPassword = await bcrypt.hash(password, 10);
 
     const user = await User.create({
       name,
-      password: hashedPassword,
       email,
+      password: hashedPassword,
     });
 
     const token = await genToken(user._id);
 
-    res.cookie("token", token, {
-      httpOnly: true,
-      maxAge: 7 * 24 * 60 * 60 * 1000,
-      sameSite: "None",
-      secure: true,
-    });
+    if (!token) {
+      throw new Error("JWT token generation failed!");
+    }
 
-    return res.status(201).json(user);
+    res.cookie("token", token, cookieOptions);
+
+    console.log("Signup successful");
+    console.log("JWT generated:", !!token);
+
+    const userData = user.toObject();
+    delete userData.password;
+
+    return res.status(201).json(userData);
 
   } catch (error) {
     console.error("Signup Error:", error);
@@ -56,12 +71,17 @@ export const signUp = async (req, res) => {
   }
 };
 
-/*========================================================================*/
+// ================= LOGIN =================
 
-// Controller for Login
 export const login = async (req, res) => {
   try {
     const { email, password } = req.body;
+
+    if (!email || !password) {
+      return res.status(400).json({
+        message: "Email and password are required!",
+      });
+    }
 
     const user = await User.findOne({ email });
 
@@ -81,14 +101,19 @@ export const login = async (req, res) => {
 
     const token = await genToken(user._id);
 
-    res.cookie("token", token, {
-      httpOnly: true,
-      maxAge: 7 * 24 * 60 * 60 * 1000,
-      sameSite: "None",
-      secure: true,
-    });
+    if (!token) {
+      throw new Error("JWT token generation failed!");
+    }
 
-    return res.status(200).json(user);
+    res.cookie("token", token, cookieOptions);
+
+    console.log("Login successful");
+    console.log("JWT generated:", !!token);
+
+    const userData = user.toObject();
+    delete userData.password;
+
+    return res.status(200).json(userData);
 
   } catch (error) {
     console.error("Login Error:", error);
@@ -99,19 +124,19 @@ export const login = async (req, res) => {
   }
 };
 
-/*========================================================================*/
+// ================= LOGOUT =================
 
-// Controller for LogOut
 export const logOut = async (req, res) => {
   try {
     res.clearCookie("token", {
       httpOnly: true,
-      sameSite: "None",
       secure: true,
+      sameSite: "None",
+      path: "/",
     });
 
     return res.status(200).json({
-      message: "Logout successfully",
+      message: "Logout successfully!",
     });
 
   } catch (error) {
