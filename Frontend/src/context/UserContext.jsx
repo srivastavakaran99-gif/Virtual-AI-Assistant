@@ -4,6 +4,7 @@ export const userDataContext = createContext();
 
 function UserContext({ children }) {
   const serverUrl = "https://virtual-ai-assistant-2.onrender.com";
+  axios.defaults.withCredentials = true;
   const [userData, setUserData] = useState(null);
   const [frontendImage, setFrontendImage] = useState(null);
   const [BackendImage, setBackendImage] = useState(null);
